@@ -121,151 +121,151 @@
   {
    "Nom": "Huile d'olive",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Huile végétale",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Vinaigre blanc",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Vinaigre balsamique",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Farine tout usage",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Sucre",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Cassonade",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Poudre à pâte",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Bicarbonate de soude",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Fécule de maïs",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Extrait de vanille",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Riz blanc",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Riz basmati",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Spaghetti",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Pâtes courtes",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Chapelure",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Bouillon de poulet",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Bouillon de bœuf",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Bouillon de légumes",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Base de cuisine",
    "Essentiel": true
   },
   {
    "Nom": "Sauce soya",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Moutarde de Dijon",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Ketchup",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": true
   },
   {
    "Nom": "Miel",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Barres et céréales",
    "Essentiel": true
   },
   {
    "Nom": "Sirop d'érable",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Barres et céréales",
    "Essentiel": true
   },
   {
    "Nom": "Flocons d'avoine",
    "Zone": "Garde-manger",
-   "Département": "Épicerie sèche",
+   "Département": "Barres et céréales",
    "Essentiel": true
   },
   {
@@ -373,25 +373,25 @@
   {
    "Nom": "Mayonnaise",
    "Zone": "Frigo",
-   "Département": "Épicerie sèche",
+   "Département": "Pâtes et sauces",
    "Essentiel": false
   },
   {
    "Nom": "Petits pois surgelés",
    "Zone": "Congélateur",
-   "Département": "Surgelés",
+   "Département": "Produits congelés",
    "Essentiel": false
   },
   {
    "Nom": "Maïs surgelé",
    "Zone": "Congélateur",
-   "Département": "Surgelés",
+   "Département": "Produits congelés",
    "Essentiel": false
   },
   {
    "Nom": "Légumes mélangés surgelés",
    "Zone": "Congélateur",
-   "Département": "Surgelés",
+   "Département": "Produits congelés",
    "Essentiel": false
   }
  ]

@@ -1,8 +1,8 @@
 // Bibliothèque SuperChef.ai dans le Drive de la personne (R-01).
 // Trouve le dossier et le classeur créés par l'app, ou les crée.
 
-import { TYPE_DOSSIER, TYPE_CLASSEUR } from './drive.js?v=1.28.2';
-import { ONGLETS, SOUS_DOSSIERS, VERSION_SCHEMA, plageEntete, colonnesManquantes, onglet, lettre } from './schema.js?v=1.28.2';
+import { TYPE_DOSSIER, TYPE_CLASSEUR } from './drive.js?v=1.29.0';
+import { ONGLETS, SOUS_DOSSIERS, VERSION_SCHEMA, plageEntete, colonnesManquantes, onglet, lettre } from './schema.js?v=1.29.0';
 
 export async function ouvrirOuCreer(drive, { nomDossier, nomClasseur, version }, etape = () => {}) {
   etape('recherche');
@@ -186,6 +186,29 @@ export async function ecrireParId(drive, id, titre, obj, valeurs) {
   });
   await drive.ecrireValeurs(id, donnees);
   Object.assign(obj, Object.fromEntries(Object.entries(valeurs).map(([c, v]) => [c, valeurCellule(v)])));
+}
+
+// D-G-069 : écrit des colonnes de plusieurs lignes repérées par leur id, en une lecture de la colonne A et une seule
+// écriture (N-07 ; une reclassification touche des dizaines de lignes). Une ligne disparue ailleurs est sautée.
+export async function ecrirePlusieurs(drive, id, titre, changements) {
+  if (!changements.length) return 0;
+  const o = onglet(titre), ou = new Map();
+  ((await drive.lireValeurs(id, `'${titre}'!A:A`)).values || []).forEach((l, k) => { if (k > 0 && l[0] && !ou.has(l[0])) ou.set(l[0], k + 1); });
+  const donnees = [], faits = [];
+  for (const { obj, valeurs } of changements) {
+    const ligne = ou.get(obj.id); if (!ligne) continue;
+    obj._ligne = ligne;
+    for (const [c, v] of Object.entries(valeurs)) {
+      const j = o.colonnes.indexOf(c);
+      if (j < 0) throw new Error(`colonne inconnue ${c}`);
+      const a = lettre(j + 1);
+      donnees.push({ range: `'${titre}'!${a}${ligne}:${a}${ligne}`, values: [[valeurCellule(v)]] });
+    }
+    faits.push({ obj, valeurs });
+  }
+  if (donnees.length) await drive.ecrireValeurs(id, donnees);
+  for (const { obj, valeurs } of faits) Object.assign(obj, Object.fromEntries(Object.entries(valeurs).map(([c, v]) => [c, valeurCellule(v)])));
+  return faits.length;
 }
 
 // D-G-043 : supprime la ligne repérée par son id (relue juste avant, N-07). Renvoie son ancien n° de ligne.

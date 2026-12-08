@@ -1,31 +1,32 @@
 // SuperChef.ai : coquille de Gordon Rams.ai (en-tête, 6 étapes, feuilles), branchée sur Google Drive.
-import { CONFIG } from './config.js?v=1.28.2';
-import { S, $, STEPS, READY, DAYS, hooks, computeWeek, render, toast, errText, weekLabel } from './etat.js?v=1.28.2';
-import { el, ico, vider, ajouter, patcher } from './el.js?v=1.28.2';
-import { creerAuth } from './auth.js?v=1.28.2';
-import { creerDrive } from './drive.js?v=1.28.2';
-import { ouvrirOuCreer, noterProprietaire, texteReparation } from './store.js?v=1.28.2';
-import { chargerTout, loadPlan, loadRecent } from './donnees.js?v=1.28.2';
-import { draftWeek, swap, toggleDay, setFixed, garderBrouillon, reprendreBrouillon, allerSemaine, ecartSemaines, nomEcart } from './planif.js?v=1.28.2';
-import { ac, addTimer, toggleTimer, dismissTimer, setSound, soundKey, SOUNDS, wakeOn, wakeOff, paintLock } from './minuteurs.js?v=1.28.2';
-import { noticeWarn, setStars, setTag, setStatut } from './vues/commun.js?v=1.28.2';
-import { viewWeek, savePlan, openPicker, closePicker, pickList, choosePick, openDessert, closeDessert, renderDessert, dessertList, addDessert, removeDessert, basculerVueSemaine } from './vues/semaine.js?v=1.28.2';
-import { openPreview, closePreview, renderSheet, toggleHave } from './vues/fiche.js?v=1.28.2';
-import { partagerRecette, clicPartage, closePartage, partageOuvert } from './vues/partage.js?v=1.28.2';
-import { clicDeplacer, deplacerOuvert, fermerDeplacer } from './vues/deplacer.js?v=1.28.2';
-import { clicGuide, guideConnexion, guideDemarrage, initGuide } from './vues/guide.js?v=1.28.2';
-import { viewTri, loadTri, decide, modifierRecette, supprimerRec, fusionnerRec } from './vues/livre.js?v=1.28.2';
-import { openTexte, closeTexte, texteOuvert, saveTexte } from './vues/texte.js?v=1.28.2';
-import { openVisite, closeVisite, visiteOuverte, pasVisite, allerScene } from './vues/visite.js?v=1.28.2';
-import { viewInv, setQty, addInv, filtrerInv, modifierArticle, supprimerInv, fusionnerInv, focusInvQ } from './vues/garde-manger.js?v=1.28.2';
-import { viewProvigo, buildProvigo, toggleGrocery, auGardeManger, ajouterArticleLibre, basculerIdee, cocherLibre, retirerLibre, viderPris, focusLibre, initEpicerie, rafraichirEpicerie, majSuggestions, oublierMemo, enregistrerTout, basculerFiltre, depuisClasseur } from './vues/provigo.js?v=1.28.2';
-import { viewCook, openCook, go, served, applyInvOff, cuisinerVersion, chargerLivre } from './vues/poele.js?v=1.28.2';
-import { viewBilan, loadBilan, saveBilan } from './vues/bilan.js?v=1.28.2';
-import { openAdd, closeAdd, addFiles, removeFile, convertRecipe, saveRecipe, creerRecette } from './vues/ajout.js?v=1.28.2';
-import { openCompte, closeCompte, lireImport, chargerKits, majBiblio, majKits, recommencer, motRecommencer, majCompteSemaine } from './vues/compte.js?v=1.28.2';
-import { openStock, closeStock, stockOuvert, cocherStock, cocherTout, ajouterStock } from './vues/stock.js?v=1.28.2';
-import { openGen, closeGen, genOuvert, majDemande, basculerCuisine, choisirNombre, copierConsigne, partagerConsigne, collerReponse, lireRecettes, cocher, ajouterChoisis, creerAvecGemini, arreterGemini } from './vues/generateur.js?v=1.28.2';
-import { openAdapt, closeAdapt, adaptOuvert, ajouterRaccourci, adapter, saveAdapt, revenirOriginale, cuisinerCeSoir } from './vues/adapter.js?v=1.28.2';
+import { CONFIG } from './config.js?v=1.29.0';
+import { S, $, STEPS, READY, DAYS, hooks, computeWeek, render, toast, errText, weekLabel } from './etat.js?v=1.29.0';
+import { el, ico, vider, ajouter, patcher } from './el.js?v=1.29.0';
+import { creerAuth } from './auth.js?v=1.29.0';
+import { creerDrive } from './drive.js?v=1.29.0';
+import { ouvrirOuCreer, noterProprietaire, texteReparation } from './store.js?v=1.29.0';
+import { chargerTout, loadPlan, loadRecent, migrerRayons } from './donnees.js?v=1.29.0';
+import { draftWeek, swap, toggleDay, setFixed, garderBrouillon, reprendreBrouillon, allerSemaine, ecartSemaines, nomEcart } from './planif.js?v=1.29.0';
+import { ac, addTimer, toggleTimer, dismissTimer, setSound, soundKey, SOUNDS, wakeOn, wakeOff, paintLock } from './minuteurs.js?v=1.29.0';
+import { noticeWarn, setStars, setTag, setStatut } from './vues/commun.js?v=1.29.0';
+import { viewWeek, savePlan, openPicker, closePicker, pickList, choosePick, openDessert, closeDessert, renderDessert, dessertList, addDessert, removeDessert, basculerVueSemaine } from './vues/semaine.js?v=1.29.0';
+import { openPreview, closePreview, renderSheet, toggleHave } from './vues/fiche.js?v=1.29.0';
+import { partagerRecette, clicPartage, closePartage, partageOuvert } from './vues/partage.js?v=1.29.0';
+import { clicDeplacer, deplacerOuvert, fermerDeplacer } from './vues/deplacer.js?v=1.29.0';
+import { clicParcours, parcoursOuvert, fermerParcours } from './vues/parcours.js?v=1.29.0';
+import { clicGuide, guideConnexion, guideDemarrage, initGuide } from './vues/guide.js?v=1.29.0';
+import { viewTri, loadTri, decide, modifierRecette, supprimerRec, fusionnerRec } from './vues/livre.js?v=1.29.0';
+import { openTexte, closeTexte, texteOuvert, saveTexte } from './vues/texte.js?v=1.29.0';
+import { openVisite, closeVisite, visiteOuverte, pasVisite, allerScene } from './vues/visite.js?v=1.29.0';
+import { viewInv, setQty, addInv, filtrerInv, modifierArticle, supprimerInv, fusionnerInv, focusInvQ } from './vues/garde-manger.js?v=1.29.0';
+import { viewProvigo, buildProvigo, toggleGrocery, auGardeManger, ajouterArticleLibre, basculerIdee, cocherLibre, retirerLibre, viderPris, focusLibre, initEpicerie, rafraichirEpicerie, majSuggestions, oublierMemo, enregistrerTout, basculerFiltre, depuisClasseur } from './vues/provigo.js?v=1.29.0';
+import { viewCook, openCook, go, served, applyInvOff, cuisinerVersion, chargerLivre } from './vues/poele.js?v=1.29.0';
+import { viewBilan, loadBilan, saveBilan } from './vues/bilan.js?v=1.29.0';
+import { openAdd, closeAdd, addFiles, removeFile, convertRecipe, saveRecipe, creerRecette } from './vues/ajout.js?v=1.29.0';
+import { openCompte, closeCompte, lireImport, chargerKits, majBiblio, majKits, recommencer, motRecommencer, majCompteSemaine } from './vues/compte.js?v=1.29.0';
+import { openStock, closeStock, stockOuvert, cocherStock, cocherTout, ajouterStock } from './vues/stock.js?v=1.29.0';
+import { openGen, closeGen, genOuvert, majDemande, basculerCuisine, choisirNombre, copierConsigne, partagerConsigne, collerReponse, lireRecettes, cocher, ajouterChoisis, creerAvecGemini, arreterGemini } from './vues/generateur.js?v=1.29.0';
+import { openAdapt, closeAdapt, adaptOuvert, ajouterRaccourci, adapter, saveAdapt, revenirOriginale, cuisinerCeSoir } from './vues/adapter.js?v=1.29.0';
 
 let auth = null;
 const rouvrirFiche = (id) => { const jour = S.preview ? S.preview.day : null; openPreview(id, jour); render(); };
@@ -91,6 +92,7 @@ document.addEventListener('click', (e) => {
   const d = b.dataset;
   if (clicPartage(b)) return;                                       // D-G-048 : partager en PDF
   if (clicDeplacer(b)) return;                                      // D-G-049 : déplacer les soupers
+  if (clicParcours(b)) return;                                      // D-G-069 : ordre des rayons (ton parcours)
   if (clicGuide(b)) return;                                         // D-G-051 : mise en place guidée
   // D-G-047 : visite guidée (avant la reconnexion au premier toucher).
   if (d.visclose !== undefined) { closeVisite(); return; }
@@ -252,6 +254,7 @@ document.addEventListener('keydown', (e) => {
   if (visiteOuverte()) { if (e.key === 'Escape') closeVisite(); else if (e.key === 'ArrowRight') pasVisite(1); else if (e.key === 'ArrowLeft') pasVisite(-1); return; }
   if (e.key === 'Escape' && partageOuvert()) { closePartage(); return; }
   if (e.key === 'Escape' && deplacerOuvert()) { fermerDeplacer(); return; }
+  if (e.key === 'Escape' && parcoursOuvert()) { fermerParcours(); return; }
   if (e.key === 'Escape') {
     if (adaptOuvert()) { closeAdapt(); return; }
     if (genOuvert()) { closeGen(); return; }
@@ -318,11 +321,19 @@ async function boot() {
     if (reprendreBrouillon()) { /* D-G-062 : le brouillon de cet appareil, tel qu'on l'a laissé */ }
     else if (!approuvee) draftWeek(); else { S.saved = true; S.swapped = DAYS.map(() => new Set()); }
     initEpicerie();                                                    // D-G-062 : liste du classeur (et ce que le téléphone gardait)
+    alignerRayons();                                                   // D-G-069 : anciens rayons réécrits dans le classeur
   } catch (e) { S.err = errText(e); }
   S.loading = false; S.prov.lines = null; S.bil.items = null; S.tri.list = null; S.pages = {};
   setView(S.view);
 }
 async function recharger() { await boot(); majBiblio(); }
+// D-G-069 : l'écran montre déjà les nouveaux rayons ; le classeur suit, une fois, sans bloquer (réessayé à la prochaine ouverture).
+function alignerRayons() {
+  migrerRayons().then(({ inventaire, epicerie }) => {
+    const n = inventaire + epicerie;
+    if (n) toast(`Nouveaux rayons : ${n} article${n > 1 ? 's' : ''} reclassé${n > 1 ? 's' : ''} dans ton classeur (garde-manger et épicerie).`);
+  }).catch(() => { /* hors ligne : on réessaiera */ });
+}
 
 let enCours = false;
 async function connecter(autreCompte) {
@@ -353,6 +364,7 @@ const NAV = {
   /** Ce qui n'est pas sur le chemin (fiche, choix d'un souper, partage, déplacer) se ferme sans détour. */
   fermer(e = {}) {
     if (deplacerOuvert() && !e.deplacer) fermerDeplacer();
+    if (parcoursOuvert()) fermerParcours();
     if (partageOuvert()) closePartage();
     if (S.picker) closePicker();
     if (S.dpick) closeDessert();

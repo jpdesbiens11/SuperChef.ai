@@ -1,11 +1,12 @@
 // Feuille Compte : connexion, classeur, import (R-02). Même gabarit que les feuilles de Gordon Rams.ai.
-import { S, $, toast, weekLabel } from '../etat.js?v=1.28.2';
-import { el, ico, vider } from '../el.js?v=1.28.2';
-import { lienClasseur, lienDossier, reinitialiser, texteReparation } from '../store.js?v=1.28.2';
-import { valider, importer } from '../import.js?v=1.28.2';
-import { CONFIG } from '../config.js?v=1.28.2';
-import { iaDisponible } from '../ia.js?v=1.28.2';
-import { ecartSemaines, nomEcart } from '../planif.js?v=1.28.2';
+import { S, $, toast, weekLabel } from '../etat.js?v=1.29.0';
+import { el, ico, vider } from '../el.js?v=1.29.0';
+import { lienClasseur, lienDossier, reinitialiser, texteReparation } from '../store.js?v=1.29.0';
+import { valider, importer } from '../import.js?v=1.29.0';
+import { CONFIG } from '../config.js?v=1.29.0';
+import { iaDisponible } from '../ia.js?v=1.29.0';
+import { ecartSemaines, nomEcart } from '../planif.js?v=1.29.0';
+import { rayons, estDefaut } from '../rayons.js?v=1.29.0';
 
 // D-G-068 : la semaine affichée, et les flèches pour aller de semaine en semaine.
 export function ligneSemaine() {
@@ -18,6 +19,14 @@ export function ligneSemaine() {
       el('button', { class: 'btn icon', type: 'button', 'data-semnav': '1', disabled: e >= 4, 'aria-label': 'Semaine d\'après', title: 'Semaine d\'après' }, ico('right'))));
 }
 export function majCompteSemaine() { $('#compte-semaine')?.replaceWith(ligneSemaine()); }
+// D-G-069 : l'ordre des rayons, selon ton parcours à l'épicerie (gardé dans ton classeur).
+export function ligneParcours() {
+  const o = rayons();
+  return el('div', { class: 'mrow compte-parcours', id: 'compte-parcours-ligne' },
+    el('span', {}, 'Ordre des rayons', el('small', {}, `${o.slice(0, 3).join(' → ')} → … (${o.length} rayons) · ${estDefaut(o) ? 'ordre par défaut' : 'ton parcours'}`)),
+    el('button', { class: 'btn', id: 'compte-parcours', type: 'button', 'aria-label': 'Changer l\'ordre des rayons', 'data-new': '1.29.0-parcours' }, ico('move'), 'Changer'));
+}
+export function majCompteParcours() { $('#compte-parcours-ligne')?.replaceWith(ligneParcours()); }
 export function openCompte(surImporter) {
   if ($('#comptesheet')) return;
   const n = el('div', { id: 'comptesheet', class: 'sheet', role: 'dialog', 'aria-modal': 'true' });
@@ -35,6 +44,7 @@ export function openCompte(surImporter) {
           c.dossier && el('a', { class: 'btn', href: lienDossier(c.dossier.id), target: '_blank', rel: 'noopener' }, 'Dossier')),
         c.messageMigration && el('p', { class: 'hint' }, c.messageMigration),
         ligneSemaine(),
+        ligneParcours(),
         el('div', { class: 'mrow' }, el('span', {}, 'Visite guidée', el('small', {}, 'Les fonctions de l\'app, dans l\'ordre où on s\'en sert.')),
           el('button', { class: 'btn', id: 'revoirvisite', type: 'button', 'data-new': '1.16.0-visite' }, ico('play'), 'Revoir la visite')),
         el('div', { class: 'mrow' }, el('span', {}, 'Mise en place guidée', el('small', {}, 'Pas à pas, des kits à ta première liste d\'épicerie.')),

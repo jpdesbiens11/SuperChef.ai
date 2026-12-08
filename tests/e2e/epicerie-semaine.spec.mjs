@@ -52,7 +52,7 @@ test('Provigo : articles libres classés par rayon, gardés dans le classeur et 
   const savon = page.locator('.epi-idees [data-epiajout="Savon à vaisselle"]');
   await savon.click();
   await expect(savon).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.dept', { hasText: 'Entretien' }).locator('.glrow.libre')).toHaveText(/Savon à vaisselle/);
+  await expect(page.locator('.dept', { hasText: 'Produits ménagers' }).locator('.glrow.libre')).toHaveText(/Savon à vaisselle/);
   await expect(page.locator('.epi-idees')).toHaveAttribute('open', '');    // le volet reste ouvert (mise à jour en place)
   await savon.click();
   await expect(savon).toHaveAttribute('aria-pressed', 'false');
@@ -72,7 +72,7 @@ test('Provigo : articles libres classés par rayon, gardés dans le classeur et 
   await page.reload();
   await page.getByRole('button', { name: /Continuer|Se connecter/ }).click();
   await page.locator('[data-go="provigo"]').click();
-  await expect(page.locator('.glrow.libre')).toHaveText([/Kombucha maison/, /Papier toilette/]);
+  await expect(page.locator('.glrow.libre')).toHaveText([/Papier toilette/, /Kombucha maison/]);   // D-G-069 : dans l'ordre des rayons (hygiène avant laitiers)
   await expect(page.locator('.glrow.libre', { hasText: 'Papier toilette' }).locator('input')).toBeChecked();
   await expect(page.locator('.glrow:not(.libre)', { hasText: nomIng }).first().locator('input')).toBeChecked();   // même semaine : le brouillon est resté
   // Semaine pas approuvée : Provigo le dit et l'approuve sur place.
@@ -84,7 +84,7 @@ test('Provigo : articles libres classés par rayon, gardés dans le classeur et 
   const c = [...sim.classeurs.values()][0].onglets['Épicerie'];
   c.push(c[0].map((col) => ({ id: 'e-l-pc1', Genre: 'libre', Nom: 'Piles AA', Rayon: 'Entretien', Pris: 'non' }[col] ?? '')));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.locator('.dept', { hasText: 'Entretien' }).locator('.glrow.libre')).toHaveText(/Piles AA/);
+  await expect(page.locator('.dept', { hasText: 'Produits ménagers' }).locator('.glrow.libre')).toHaveText(/Piles AA/);
 
   // Retirer les articles pris : la ligne sort du classeur.
   await page.locator('#epi-vider').click();
@@ -96,7 +96,7 @@ test('Provigo : articles libres classés par rayon, gardés dans le classeur et 
   await expect(page.locator('#epi-sugg .sugg-choix').first()).toContainText('Papier toilette');
   await expect(page.locator('#epi-sugg .sugg-choix').first()).toContainText('ajouté 1 fois');
   await page.locator('#epi-sugg .sugg-choix').first().click();
-  await expect(page.locator('.epi-libre .glrow.libre', { hasText: 'Papier toilette' })).toHaveCount(1);
+  await expect(page.locator('.dept .glrow.libre', { hasText: 'Papier toilette' })).toHaveCount(1);   // D-G-069 : rangé dans son rayon, dans la liste
   await expect(page.locator('#epi-nom')).toHaveValue('');
   await expect(page.locator('#epi-sugg .sugg')).toHaveCount(0);
   await expect.poll(() => epicerie(sim).find((r) => r.Genre === 'memo' && r.Nom === 'Papier toilette')?.Fois).toBe('2');
@@ -118,7 +118,7 @@ test('Provigo : articles libres classés par rayon, gardés dans le classeur et 
 test('D-G-062 : la liste gardée dans le téléphone (1.24.0) passe dans le classeur', async ({ page }) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('fait')) { sessionStorage.setItem('fait', '1'); localStorage.setItem('superchef-epicerie-libre', JSON.stringify([{ id: 'x-1', nom: 'Essuie-tout', rayon: 'Entretien', pris: false }])); } });
   const { sim, erreurs } = await demarrer(page);
-  await expect.poll(() => epicerie(sim).map((r) => [r.Genre, r.Nom, r.Rayon])).toEqual([['libre', 'Essuie-tout', 'Entretien'], ['memo', 'Essuie-tout', 'Entretien']]);
+  await expect.poll(() => epicerie(sim).map((r) => [r.Genre, r.Nom, r.Rayon])).toEqual([['libre', 'Essuie-tout', 'Produits ménagers'], ['memo', 'Essuie-tout', 'Produits ménagers']]);
   expect(await page.evaluate(() => localStorage.getItem('superchef-epicerie-libre'))).toBeNull();
   await page.locator('[data-go="provigo"]').click();
   await expect(page.locator('.glrow.libre')).toHaveText([/Essuie-tout/]);
