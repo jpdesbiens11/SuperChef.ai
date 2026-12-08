@@ -1,5 +1,5 @@
 // État et constantes partagés, repris de Gordon Rams.ai.
-import { el } from './el.js?v=1.28.2';
+import { el } from './el.js?v=1.29.0';
 
 export const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 export const BASE_DAYS = 4; // dimanche au mercredi par défaut ; jeudi à samedi au besoin
@@ -12,8 +12,11 @@ export const STEPS = [
   { n: '06', id: 'bilan', label: 'Bilan' }
 ];
 export const READY = new Set(STEPS.map((s) => s.id));
-// D-G-060 : Collations et boissons, Hygiène et santé (consommables de la maison, avec Entretien).
-export const DEPTS = ['Fruits et légumes', 'Boulangerie', 'Viandes', 'Poissonnerie', 'Charcuterie et fromages', 'Produits laitiers et œufs', 'Épicerie sèche', 'Conserves', 'Épices', 'Collations et boissons', 'Surgelés', 'Hygiène et santé', 'Entretien'];
+// D-G-069 : les rayons dans l'ordre du parcours de JP au Provigo (le frais, puis les allées, laitiers et congelés à la fin) ;
+// l'Épicerie sèche est scindée en allées. Chaque personne change l'ordre dans Compte (gardé dans son classeur : rayons.js).
+export const DEPTS = ['Fruits et légumes', 'Charcuterie et fromages', 'Viandes', 'Poissonnerie', 'Boulangerie', 'Produits ménagers', 'Hygiène et santé',
+  'Conserves', 'Pâtes et sauces', 'Barres et céréales', 'Base de cuisine', 'Épices', 'Biscuits, chips et chocolat', 'Boissons, eau et bière',
+  'Produits laitiers et œufs', 'Produits congelés'];
 export const ZONES = ['Frigo', 'Congélateur', 'Garde-manger', 'Épices', 'Maison', 'Outils']; // Maison : entretien, hygiène (D-G-062)
 export const TYPES = ['Souper', 'Soupe', 'Accompagnement', 'Déjeuner', 'Dessert', 'Collation', 'Base & sauce'];
 export const PROTS = ['Bœuf', 'Porc', 'Poulet', 'Veau', 'Poisson & fruits de mer', 'Végé', 'Œufs'];
@@ -32,7 +35,7 @@ export const S = {
   timers: {}, wake: null, pages: {},
   tri: { list: null, idx: 0, loading: false, last: null }, lib: { mode: 'browse', q: '', type: 'Tous', statut: 'Tous', cuisine: 'Toutes' },
   inv: { items: null, loading: false },
-  prov: { lines: null, loading: false, checked: {}, libres: [], appris: {}, rows: [] }, have: new Set(),
+  prov: { lines: null, loading: false, checked: {}, libres: [], appris: {}, rows: [], ordre: null }, have: new Set(),
   bil: { items: null, loading: false, form: {}, done: {} },
   preview: null, recent: new Set(), swapped: null
 };

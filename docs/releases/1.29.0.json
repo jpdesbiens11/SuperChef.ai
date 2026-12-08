@@ -1,0 +1,29 @@
+{
+  "version": "1.29.0",
+  "date": "2026-12-08",
+  "mvp": "SuperChef.ai — l'épicerie dans l'ordre de ton parcours : une seule liste par rayon, Épicerie sèche scindée en allées",
+  "requis": [
+    "R-06",
+    "R-10",
+    "R-11"
+  ],
+  "nouveautes": [
+    "04 Provigo : une seule liste, rayon par rayon. Les ingrédients des recettes et tes articles ajoutés à la main sont dans les mêmes rayons : on fait l'épicerie d'un seul passage, sans rien oublier.",
+    "16 rayons, dans l'ordre de ton parcours au Provigo : Fruits et légumes, Charcuterie et fromages, Viandes, Poissonnerie, Boulangerie, puis les allées (Produits ménagers, Hygiène et santé, Conserves, Pâtes et sauces, Barres et céréales, Base de cuisine, Épices, Biscuits, chips et chocolat, Boissons, eau et bière), Produits laitiers et œufs et Produits congelés à la fin. L'Épicerie sèche est scindée en allées.",
+    "Ordre des rayons à ton goût : 👥 Compte → « Ordre des rayons », ou le bouton du même nom dans Provigo. Tiens un rayon 2 secondes et glisse-le à sa place, ou utilise ▲ ▼. Tenir 2 secondes le nom d'un rayon dans la liste l'ouvre directement, le rayon sous le doigt.",
+    "Ton ordre est enregistré dans ton classeur Google (onglet Épicerie) : le même au PC et au téléphone. Chaque personne a le sien, dans son propre classeur. « Remettre l'ordre par défaut » au besoin.",
+    "02 Garde-manger : dans chaque zone, les articles sont groupés par rayon, dans l'ordre de ton parcours. Les articles déjà là (Épicerie sèche, Entretien, Surgelés…) sont reclassés dans les nouveaux rayons, et ton classeur est mis à jour une fois, tout seul.",
+    "Classement plus juste : les champignons et les bananes vont aux fruits et légumes, la fécule de maïs et la poudre à pâte à la base de cuisine, les croustilles de maïs aux chips, la pâte feuilletée aux congelés."
+  ],
+  "decisions": [
+    "D-G-069"
+  ],
+  "tests": {
+    "unitaires": 98,
+    "bout_en_bout": 81,
+    "appareils": [
+      "Galaxy S25 360 px",
+      "PC 1440 px"
+    ]
+  }
+}

@@ -1,8 +1,9 @@
 // Couche de données : le classeur Google remplace les bases Notion de Gordon Rams.ai.
 // Toutes les écritures passent par ecrireParId (N-07) ou ajouterUn.
-import { S, DAYS, BASE_DAYS, GAP_DAYS, iso, weekLabel } from './etat.js?v=1.28.2';
-import { lireOnglets, lireOnglet, ecrireParId, ajouterUn, supprimerParId } from './store.js?v=1.28.2';
-import { ficheDeLigne } from './cuisine.js?v=1.28.2';
+import { S, DAYS, DEPTS, BASE_DAYS, GAP_DAYS, iso, weekLabel } from './etat.js?v=1.29.0';
+import { lireOnglets, lireOnglet, ecrireParId, ecrirePlusieurs, ajouterUn, supprimerParId } from './store.js?v=1.29.0';
+import { ficheDeLigne } from './cuisine.js?v=1.29.0';
+import { rayonAJour } from './epicerie.js?v=1.29.0';
 
 const T_REC = 'Recettes', T_PLAN = 'Plans de semaine', T_INV = 'Inventaire', T_BIL = 'Bilans', T_EPI = 'Épicerie';
 const oui = (v) => /^(oui|true|vrai|1|__yes__)$/i.test(String(v || '').trim());
@@ -130,7 +131,9 @@ export async function fusionnerRecettes(garde, double) {
 }
 
 /* ---------- inventaire ---------- */
-export const toItem = (r) => ({ row: r, id: r.id, name: r.Nom || 'Sans nom', zone: r.Zone || 'Garde-manger', qty: nb(r['Quantité']) || 0, unit: r['Unité'] || '', dept: r['Département'] || null, essential: oui(r.Essentiel) });
+// D-G-069 : le rayon d'un article suit les rayons d'aujourd'hui (un ancien rayon ou un rayon vide se reclasse ; pas les outils).
+const rayonArticle = (r) => (r.Zone === 'Outils' && !r['Département'] ? null : rayonAJour(r['Département'], r.Nom || ''));
+export const toItem = (r) => ({ row: r, id: r.id, name: r.Nom || 'Sans nom', zone: r.Zone || 'Garde-manger', qty: nb(r['Quantité']) || 0, unit: r['Unité'] || '', dept: rayonArticle(r), essential: oui(r.Essentiel) });
 export const majQuantite = (it, q) => ecrire(T_INV, it.row, { 'Quantité': q });
 const trierInv = () => S.inv.items.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 export async function ajouterArticle(nom, zone, dept, qty, essentiel = false) {
@@ -170,6 +173,18 @@ export async function supprimerLigneEpi(row) {
   const ligne = await supprimerParId(ctx().drive, ctx().classeurId, T_EPI, row);
   S.prov.rows = S.prov.rows.filter((x) => x !== row);
   for (const x of S.prov.rows) if (x._ligne > ligne) x._ligne -= 1;
+}
+
+// D-G-069 : les rayons d'avant 1.29.0 sont réécrits dans le classeur (garde-manger, articles, mémoire, rayons appris).
+// L'écran les montre déjà à jour ; ceci aligne le classeur, en une écriture par onglet. Rien à faire : rien n'est écrit.
+export async function migrerRayons() {
+  const inv = (S.inv.items || []).filter((it) => it.dept && it.row['Département'] !== it.dept).map((it) => ({ obj: it.row, valeurs: { 'Département': it.dept } }));
+  const epi = (S.prov.rows || []).filter((r) => ['libre', 'memo', 'rayon'].includes(r.Genre) && r.Rayon && !DEPTS.includes(r.Rayon))
+    .map((r) => ({ obj: r, valeurs: { Rayon: rayonAJour(r.Rayon, r.Nom) } }));
+  const n = { inventaire: 0, epicerie: 0 };
+  if (inv.length) n.inventaire = await ecrirePlusieurs(ctx().drive, ctx().classeurId, T_INV, inv);
+  if (epi.length) n.epicerie = await ecrirePlusieurs(ctx().drive, ctx().classeurId, T_EPI, epi);
+  return n;
 }
 
 /* ---------- bilans ---------- */

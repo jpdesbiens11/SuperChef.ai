@@ -1,13 +1,14 @@
 // 02 · Garde-manger (R-06). Repris de Gordon Rams.ai.
 // D-G-043 : filtres (recherche, zone, état) et mode « Modifier » (nom, zone, rayon, essentiel, supprimer,
 // fusionner les doublons probables). Tout s'écrit dans l'onglet Inventaire du classeur.
-import { S, $, ZONES, DEPTS, norm, toast, errText, render } from '../etat.js?v=1.28.2';
-import { el, ico } from '../el.js?v=1.28.2';
-import { majQuantite, ajouterArticle, majArticle, supprimerArticle, remettreArticle, fusionnerArticles } from '../donnees.js?v=1.28.2';
-import { deptOf, zoneOf } from '../cuisine.js?v=1.28.2';
-import { couvre } from '../stock.js?v=1.28.2';
-import { panelHead, skeleton, noticeWarn, frameEmpty } from './commun.js?v=1.28.2';
-import { cleRayon } from '../epicerie.js?v=1.28.2';
+import { S, $, ZONES, norm, toast, errText, render } from '../etat.js?v=1.29.0';
+import { el, ico } from '../el.js?v=1.29.0';
+import { majQuantite, ajouterArticle, majArticle, supprimerArticle, remettreArticle, fusionnerArticles } from '../donnees.js?v=1.29.0';
+import { zoneOf } from '../cuisine.js?v=1.29.0';
+import { couvre } from '../stock.js?v=1.29.0';
+import { panelHead, skeleton, noticeWarn, frameEmpty } from './commun.js?v=1.29.0';
+import { cleRayon, rayonDe } from '../epicerie.js?v=1.29.0';
+import { rayons } from '../rayons.js?v=1.29.0';
 
 const ETATS = [['tous', 'Tous'], ['stock', 'En stock'], ['epuises', 'Épuisés'], ['essentiels', 'Essentiels']];
 const F = () => (S.inv.f ||= { q: '', zone: '', etat: 'tous', edit: false });
@@ -38,7 +39,7 @@ const surListe = () => new Set((S.prov.libres || []).filter((a) => !a.pris).map(
 function ligneNormale(i, liste = surListe()) {
   const dessus = liste.has(cleRayon(i.name));
   return el('div', { class: `inv-row ${i.qty > 0 || i.essential ? '' : 'zero'}` },
-    el('div', { class: 'nm' }, i.name, i.essential && [' ', el('span', { class: 'chip acc' }, 'Essentiel')], i.dept && el('small', {}, i.dept + (i.unit ? ' · ' + i.unit : '')),
+    el('div', { class: 'nm' }, i.name, i.essential && [' ', el('span', { class: 'chip acc' }, 'Essentiel')], i.unit && el('small', {}, i.unit),   // D-G-069 : le rayon est le titre du groupe
       el('button', { class: 'btn epi-btn', 'data-invepi': i.id, 'aria-pressed': String(dessus), 'aria-label': dessus ? `Retirer ${i.name} de l'épicerie` : `Mettre ${i.name} sur la liste d'épicerie`, title: dessus ? 'Sur la liste du Provigo' : 'Ajouter à la liste du Provigo' }, dessus ? '✓ Sur la liste d\'épicerie' : '+ Épicerie')),
     el('div', { class: 'qty' },
       el('button', { class: 'btn icon', 'data-qty': i.id, 'data-d': '-1', 'aria-label': `Retirer un ${i.name}` }, '−'), el('b', {}, String(i.qty)),
@@ -52,7 +53,7 @@ function ligneEdition(i) {
       el('button', { class: 'btn icon danger', type: 'button', 'data-invdel': i.id, 'aria-label': `Supprimer ${i.name}`, title: 'Supprimer' }, '×')),
     el('div', { class: 'inv-ligne' },
       el('select', { 'data-invzone': i.id, 'aria-label': `Zone de ${i.name}` }, ZONES.map((z) => el('option', { value: z, selected: z === i.zone }, z))),
-      el('select', { 'data-invdept': i.id, 'aria-label': `Rayon de ${i.name}` }, el('option', { value: '' }, 'Rayon ?'), DEPTS.map((x) => el('option', { value: x, selected: x === i.dept }, x))),
+      el('select', { 'data-invdept': i.id, 'aria-label': `Rayon de ${i.name}` }, el('option', { value: '' }, 'Rayon ?'), rayons().map((x) => el('option', { value: x, selected: x === i.dept }, x))),
       el('label', { class: 'gen-coche' }, el('input', { type: 'checkbox', 'data-invess': i.id, checked: i.essential }), 'Essentiel')),
     d && el('p', { class: 'hint inv-double' }, `Doublon possible de « ${d.name} » (${d.zone}, ${d.qty}). `,
       el('button', { class: 'btn', type: 'button', 'data-invfus': i.id, 'data-dans': d.id }, `Fusionner dans « ${d.name} »`)));
@@ -70,10 +71,16 @@ export function viewInv() {
   const vus = S.inv.items.filter(garder), f = F();
   out.push(filtres(vus.length, S.inv.items.length));
   if (!vus.length) return [...out, frameEmpty('Aucun article ne correspond à ces filtres.')];
-  const liste = surListe();
+  const liste = surListe(), ligne = f.edit ? ligneEdition : (i) => ligneNormale(i, liste);
+  // D-G-069 : dans chaque zone, les articles sont groupés par rayon, dans l'ordre de ton parcours (les outils, tels quels).
+  const ordre = rayons();
   return [...out, ...ZONES.map((z) => {
     const its = vus.filter((i) => i.zone === z); if (!its.length) return null;
-    return el('div', { class: 'zone' }, el('h3', {}, z, el('small', {}, `${its.filter((i) => i.qty > 0).length} en stock`)), its.map(f.edit ? ligneEdition : (i) => ligneNormale(i, liste)));
+    const groupes = z === 'Outils' ? [its.map(ligne)] : ordre.map((r) => {
+      const g = its.filter((i) => (i.dept || 'Base de cuisine') === r); if (!g.length) return null;
+      return el('div', { class: 'inv-groupe' }, el('h4', { class: 'inv-rayon rayon-tete', 'data-rayon': r }, r, el('small', {}, String(g.length))), g.map(ligne));
+    });
+    return el('div', { class: 'zone' }, el('h3', {}, z, el('small', {}, `${its.filter((i) => i.qty > 0).length} en stock`)), groupes);
   })];
 }
 
@@ -107,7 +114,7 @@ export async function setQty(it, q) {
 }
 export async function addInv(name, zone, qty = 1, essentiel = false) {
   name = String(name || '').trim(); if (!name) return null;
-  const dept = deptOf(name); zone = zone || zoneOf(dept);
+  const dept = rayonDe(name, S.prov.appris); zone = zone || zoneOf(dept);      // D-G-069 : catalogue, puis règles des ingrédients
   try { const it = await ajouterArticle(name, zone, dept, qty, essentiel); render(); return it; } catch (e) { toast(errText(e)); return null; }
 }
 export const focusInvQ = (pos) => { const i = $('#inv-q'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (_) {} } };

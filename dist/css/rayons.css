@@ -1,0 +1,20 @@
+/* Rayons du parcours (D-G-069) : ordre des rayons, tenir 2 s le nom d'un rayon, garde-manger groupé par rayon. */
+.head-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.rayon-tete{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rayon-tete::after{content:"";position:absolute;left:0;bottom:-1px;height:4px;width:0;border-radius:0 3px 3px 0;background:var(--jaune,var(--accent));pointer-events:none}
+.rayon-tete.tenir::after{animation:dp-tenir 2s linear forwards}
+/* garde-manger : un sous-titre par rayon dans chaque zone */
+.inv-groupe{margin:2px 0 10px}
+.inv-rayon{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;padding-bottom:3px;border-bottom:1px dashed var(--line-strong);
+  font-size:.92rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink,var(--fg))}
+.inv-rayon small{font-family:var(--body);font-size:.8rem;color:var(--muted);text-transform:none;letter-spacing:0}
+/* « Ordre des rayons » : numéro, rayon à tenir et glisser, ▲ ▼ */
+.pc-liste{gap:6px}
+.pc-ligne{display:grid;grid-template-columns:24px minmax(0,1fr) 44px 44px;gap:5px;align-items:stretch}
+.parcours .dp-case .dp-titre{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+.pc-num{display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--muted)}
+.parcours .dp-case{min-height:48px;touch-action:auto}   /* on défile en touchant un rayon ; tenu 2 s, il se glisse */
+.pc-ligne .btn.icon{min-width:44px;min-height:48px;padding:0}
+.parcours .add-acts{margin-top:14px}
+.compte-parcours small{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.rayon-tete.tenir::after{animation:none;width:100%}}

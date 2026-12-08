@@ -1,13 +1,14 @@
 // 04 · Provigo : liste d'épicerie par rayon (R-10, R-11). Repris de Gordon Rams.ai.
-import { S, $, DEPTS, iso, norm, weekLabel, render, toast, errText } from '../etat.js?v=1.28.2';
-import { el, ico, patcher } from '../el.js?v=1.28.2';
-import { getRecipe, majArticle, supprimerArticle, ajouterArticle, slug, relireEpicerie, ajouterLigneEpi, majLigneEpi, supprimerLigneEpi } from '../donnees.js?v=1.28.2';
-import { ingKey, niceName, deptOf, invMatch, isStaple, neverBuy, zoneOf } from '../cuisine.js?v=1.28.2';
-import { valeurCellule } from '../store.js?v=1.28.2';
-import { frozen } from './fiche.js?v=1.28.2';
-import { setQty, addInv } from './garde-manger.js?v=1.28.2';
-import { panelHead, skeleton, noticeWarn, frameEmpty } from './commun.js?v=1.28.2';
-import { CATALOGUE, rayonDe, cleRayon, ajouterLibre, suggestions } from '../epicerie.js?v=1.28.2';
+import { S, $, DEPTS, iso, norm, weekLabel, render, toast, errText } from '../etat.js?v=1.29.0';
+import { el, ico, patcher } from '../el.js?v=1.29.0';
+import { getRecipe, majArticle, supprimerArticle, ajouterArticle, slug, relireEpicerie, ajouterLigneEpi, majLigneEpi, supprimerLigneEpi } from '../donnees.js?v=1.29.0';
+import { ingKey, niceName, deptOf, invMatch, isStaple, neverBuy, zoneOf } from '../cuisine.js?v=1.29.0';
+import { valeurCellule } from '../store.js?v=1.29.0';
+import { frozen } from './fiche.js?v=1.29.0';
+import { setQty, addInv } from './garde-manger.js?v=1.29.0';
+import { panelHead, skeleton, noticeWarn, frameEmpty } from './commun.js?v=1.29.0';
+import { CATALOGUE, rayonDe, rayonAJour, cleRayon, ajouterLibre, suggestions } from '../epicerie.js?v=1.29.0';
+import { rayons, ID_ORDRE, lireOrdre, texteOrdre, estDefaut } from '../rayons.js?v=1.29.0';
 
 /* ---------- D-G-062 : la liste vit dans l'onglet « Épicerie » du classeur ----------
    L'écran change tout de suite ; l'écriture suit, une à la fois par ligne (deux touchers rapides ne font pas deux lignes).
@@ -25,14 +26,16 @@ const ID_FILTRE = 'e-p-masquer-achetes';
 
 export function depuisClasseur() {
   const rows = S.prov.rows || [], w = semaine();
-  S.prov.libres = rows.filter((r) => r.Genre === 'libre' && r.Nom).map((r) => ({ id: r.id, nom: r.Nom, rayon: r.Rayon || rayonDe(r.Nom), pris: oui(r.Pris) }));
+  // D-G-069 : un rayon d'avant 1.29.0 (Épicerie sèche, Entretien…) se lit au rayon d'aujourd'hui.
+  S.prov.libres = rows.filter((r) => r.Genre === 'libre' && r.Nom).map((r) => ({ id: r.id, nom: r.Nom, rayon: rayonAJour(r.Rayon, r.Nom), pris: oui(r.Pris) }));
   S.prov.checked = Object.fromEntries(rows.filter((r) => r.Genre === 'coche' && String(r['Semaine du']).slice(0, 10) === w && r['Clé']).map((r) => [r['Clé'], oui(r.Pris)]));
-  S.prov.appris = Object.fromEntries(rows.filter((r) => r.Genre === 'rayon' && r.Nom).map((r) => [r.Nom, r.Rayon]));
+  S.prov.appris = Object.fromEntries(rows.filter((r) => r.Genre === 'rayon' && r.Nom && r.Rayon).map((r) => [r.Nom, rayonAJour(r.Rayon, r.Nom)]));
+  S.prov.ordre = lireOrdre(rows.find((r) => r.id === ID_ORDRE)?.Rayon);   // D-G-069 : ton parcours, le même partout
   // D-G-063 : la mémoire de tout ce qui a été ajouté à la main (rappelé en tapant, les plus fréquents d'abord).
   // D-G-065 : l'interrupteur « Masquer les achetés » est partagé (une ligne Genre « pref ») ; sans ligne, l'appareil décide.
   const pref = rows.find((r) => r.id === ID_FILTRE);
   S.prov.masquer = pref ? oui(pref.Pris) : null;
-  S.prov.memo = Object.fromEntries(rows.filter((r) => r.Genre === 'memo' && r.Nom).map((r) => [r['Clé'] || cleRayon(r.Nom), { nom: r.Nom, rayon: r.Rayon || rayonDe(r.Nom), fois: Math.max(1, Number(r.Fois) || 1) }]));
+  S.prov.memo = Object.fromEntries(rows.filter((r) => r.Genre === 'memo' && r.Nom).map((r) => [r['Clé'] || cleRayon(r.Nom), { nom: r.Nom, rayon: rayonAJour(r.Rayon, r.Nom), fois: Math.max(1, Number(r.Fois) || 1) }]));
 }
 const file = new Map();
 // État de l'enregistrement, montré à côté du bouton « Enregistrer toute la liste dans Google Drive ».
@@ -62,6 +65,13 @@ const syncLibre = (id) => synchroniser(id, () => {
 const syncCoche = (key) => synchroniser(idCoche(key), () => ({ Genre: 'coche', 'Semaine du': semaine(), 'Clé': key, Nom: (S.prov.lines || []).find((l) => l.key === key)?.name || key, Pris: !!S.prov.checked[key] }));
 const syncRayon = (cle) => synchroniser(idRayon(cle), () => S.prov.appris[cle] && { Genre: 'rayon', Nom: cle, Rayon: S.prov.appris[cle] });
 const syncFiltre = () => synchroniser(ID_FILTRE, () => S.prov.masquer === null || S.prov.masquer === undefined ? null : { Genre: 'pref', Nom: 'masquer-achetes', Pris: !!S.prov.masquer });
+// D-G-069 : l'ordre des rayons (ton parcours) ; l'ordre par défaut n'a pas de ligne.
+const syncOrdre = () => synchroniser(ID_ORDRE, () => (S.prov.ordre && !estDefaut(S.prov.ordre) ? { Genre: 'pref', Nom: 'ordre-rayons', Rayon: texteOrdre(S.prov.ordre) } : null));
+export function enregistrerOrdre(ordre) {
+  S.prov.ordre = ordre && !estDefaut(ordre) ? [...ordre] : null;
+  render();
+  return syncOrdre();
+}
 const syncMemo = (cle) => synchroniser(idMemo(cle), () => { const m = memo()[cle]; return m && { Genre: 'memo', Nom: m.nom, Rayon: m.rayon, 'Clé': cle, Fois: m.fois }; });
 // Chaque ajout à la main est noté (ou compté une fois de plus) : il reviendra en suggestion, même retiré de la liste.
 function noter(nom, rayon) {
@@ -98,13 +108,13 @@ export async function initEpicerie() {
     cles.push(CLE_LIBRES);
     for (const a of vieux) {
       if (!a || !a.nom || libres().some((x) => cleRayon(x.nom) === cleRayon(a.nom) && x.pris === !!a.pris)) continue;
-      const id = nouvelId(); libres().push({ id, nom: a.nom, rayon: a.rayon || rayonDe(a.nom, S.prov.appris), pris: !!a.pris }); envois.push(syncLibre(id));
+      const id = nouvelId(); libres().push({ id, nom: a.nom, rayon: a.rayon ? rayonAJour(a.rayon, a.nom) : rayonDe(a.nom, S.prov.appris), pris: !!a.pris }); envois.push(syncLibre(id));
     }
   }
   const appris = lireLocal(CLE_APPRIS);
   if (appris && typeof appris === 'object') {
     cles.push(CLE_APPRIS);
-    for (const [c, r] of Object.entries(appris)) if (!S.prov.appris[c]) { S.prov.appris[c] = r; envois.push(syncRayon(c)); }
+    for (const [c, r] of Object.entries(appris)) if (!S.prov.appris[c]) { S.prov.appris[c] = rayonAJour(r, c); envois.push(syncRayon(c)); }
   }
   const cleSem = 'superchef-provigo-' + semaine(), coches = lireLocal(cleSem);
   if (coches && typeof coches === 'object') {
@@ -130,7 +140,7 @@ export async function enregistrerTout(approuver) {
   try {
     if (!S.saved && S.plan.some(Boolean)) { await approuver(); ok = S.saved; }
     const envois = [...libres().map((a) => syncLibre(a.id)), ...Object.keys(S.prov.checked || {}).map(syncCoche),
-      ...Object.keys(S.prov.appris || {}).map(syncRayon), ...Object.keys(memo()).map(syncMemo), syncFiltre()];
+      ...Object.keys(S.prov.appris || {}).map(syncRayon), ...Object.keys(memo()).map(syncMemo), syncFiltre(), syncOrdre()];
     ok = (await Promise.all(envois)).every(Boolean) && ok;
     await relireEpicerie(); depuisClasseur();
     const n = libres().filter((a) => !a.pris).length;
@@ -240,24 +250,28 @@ function sectionLibre() {
       el('p', { class: `epi-etat${S.prov.erreur ? ' warn' : ''}`, role: 'status' }, occupe ? 'Enregistrement dans Google Drive…' : etatDrive())),
     el('form', { class: 'add-form', id: 'epiform' },
       el('input', { id: 'epi-nom', value: S.prov.q || '', placeholder: 'Ajouter un article (ex. déodorant)', 'aria-label': 'Article à ajouter', 'aria-controls': 'epi-sugg', autocomplete: 'off', enterkeyhint: 'done' }),
-      el('select', { id: 'epi-rayon', 'aria-label': 'Rayon' }, el('option', { value: '' }, 'Rayon auto'), DEPTS.map((d) => el('option', { value: d }, d))),
+      el('select', { id: 'epi-rayon', 'aria-label': 'Rayon' }, el('option', { value: '' }, 'Rayon auto'), rayons().map((d) => el('option', { value: d }, d))),
       el('button', { class: 'btn primary', type: 'submit' }, ico('plus'), 'Ajouter')),
     el('div', { id: 'epi-sugg', class: 'epi-sugg', role: 'list' }, listeSuggestions()),
-    ls.length ? DEPTS.map((d) => {
-      const lib = ls.filter((a) => a.rayon === d && !(masquerAchetes() && a.pris)); if (!lib.length) return null;
-      return el('div', { class: 'dept' }, el('h3', {}, d, el('small', {}, String(lib.length))), lib.map(ligneLibre));
-    }) : el('p', { class: 'hint' }, 'Rien d\'ajouté à la main pour l\'instant. Tape un article : ceux que tu as déjà ajoutés reviennent en premier.'),
+    // D-G-069 : tes articles sont dans la liste, rayon par rayon, avec les ingrédients des recettes.
+    el('p', { class: 'hint' }, ls.some((a) => !a.pris) ? 'Tes articles sont rangés dans la liste ci-dessus, chacun dans son rayon, avec les ingrédients des recettes.'
+      : 'Rien d\'ajouté à la main pour l\'instant. Tape un article : il se range dans son rayon, et ceux que tu as déjà ajoutés reviennent en premier.'),
     pris ? el('button', { class: 'btn', id: 'epi-vider', type: 'button' }, `Retirer les articles pris (${pris})`) : null,
     habituels.length ? el('div', { class: 'epi-groupe epi-habituels' }, el('b', {}, `Tes articles habituels · touche pour ajouter (${habituels.length})`),
       el('div', { class: 'epi-puces' }, habituels.map((m) => puceIdee(m.nom, m.rayon, deja)))) : null,
     epuises.length ? el('div', { class: 'epi-groupe epi-epuises' }, el('b', {}, `À racheter · épuisé au garde-manger (${epuises.length})`),
       el('div', { class: 'epi-puces' }, epuises.map((i) => puceIdee(i.name, i.dept, deja)))) : null,
     el('details', { id: 'epi-idees', class: 'epi-idees' }, el('summary', {}, 'Choix rapides : garde-manger et maison'),
-      DEPTS.map((d) => {
+      rayons().map((d) => {
         const ns = CATALOGUE.filter(([, r]) => r === d); if (!ns.length) return null;
         return el('div', { class: 'epi-groupe' }, el('b', {}, d), el('div', { class: 'epi-puces' }, ns.map(([n]) => puceIdee(n, d, deja))));
       })));
 }
+const ligneRecette = (l) => el('div', { class: 'glrow' },
+  el('label', { class: `gl ${S.prov.checked[l.key] ? 'on' : ''}` }, el('input', { type: 'checkbox', 'data-gro': l.key, checked: !!S.prov.checked[l.key] }),
+    el('div', { class: 't' }, el('span', {}, l.name), el('small', {}, `${l.lines.join(' · ')} · ${l.recipes.join(', ')}`))),
+  frozen() && el('button', { class: 'btn havebtn', 'data-havebtn': l.key, 'aria-label': `J'ai déjà ${l.name}` }, 'J\'en ai'),
+  el('button', { class: 'btn havebtn', 'data-augm': l.key, 'aria-label': `Garder ${l.name} au garde-manger`, title: 'Toujours à la maison : ne revient plus sur la liste', 'data-new': '1.13.0-au-garde-manger' }, 'Au garde-manger'));
 const ligneLibre = (a) => el('div', { class: 'glrow libre' },
   el('label', { class: `gl ${a.pris ? 'on' : ''}` }, el('input', { type: 'checkbox', 'data-epi': a.id, checked: a.pris }),
     el('div', { class: 't' }, el('span', {}, a.nom), el('small', {}, 'Ajouté à la main'))),
@@ -270,7 +284,7 @@ export function buildProvigo() {
   const map = {};
   pages.forEach(({ id, d }) => d.ing.forEach((x) => {
     const k = ingKey(x.text); if (!k) return;
-    (map[k] = map[k] || { key: k, name: niceName(x.text), dept: deptOf(x.text), lines: [], recipes: new Set() });
+    (map[k] = map[k] || { key: k, name: niceName(x.text), dept: S.prov.appris[cleRayon(niceName(x.text))] || deptOf(x.text), lines: [], recipes: new Set() });
     map[k].lines.push(x.text); map[k].recipes.add(S.byId[id] ? S.byId[id].name : '');
   }));
   S.prov.lines = Object.values(map).map((l) => ({ ...l, recipes: [...l.recipes], home: (() => {
@@ -304,8 +318,9 @@ export async function auGardeManger(key) {
 }
 
 export function viewProvigo() {
-  const out = [panelHead('04 · Épicerie', 'Provigo', `Les soupers et desserts de la ${weekLabel().toLowerCase()}, moins ce qui est déjà à la maison ; tes articles à toi suivent.`,
-    el('button', { class: 'btn', id: 'rebuild' }, ico('reset'), 'Recalculer'))];
+  const out = [panelHead('04 · Épicerie', 'Provigo', `Les soupers et desserts de la ${weekLabel().toLowerCase()}, moins ce qui est déjà à la maison, et tes articles à toi : tout est rangé par rayon, dans l'ordre de ton parcours.`,
+    el('div', { class: 'head-acts' }, el('button', { class: 'btn', id: 'parcours-btn', type: 'button', 'data-new': '1.29.0-parcours' }, ico('move'), 'Ordre des rayons'),
+      el('button', { class: 'btn', id: 'rebuild' }, ico('reset'), 'Recalculer')))];
   const ls = libres(), plan = S.plan.filter(Boolean).length;
   let buy = [], home = [], mine = [];
   if (!plan) out.push(frameEmpty('Planifie ta semaine dans l\'écran Semaine : ses ingrédients s\'ajouteront ici.'));
@@ -328,15 +343,15 @@ export function viewProvigo() {
     el('button', { class: 'btn prov-filtre', id: 'prov-filtre', type: 'button', role: 'switch', 'aria-checked': String(masquer), 'data-new': '1.27.0-masquer' },
       el('span', { class: 'interrupteur', 'aria-hidden': 'true' }), 'Masquer les achetés'),
     masquer && caches ? el('p', { class: 'hint prov-caches' }, [achetes ? `${achetes} dans le panier` : '', mine.length ? `${mine.length} déjà au frigo` : '', home.length ? `${home.length} déjà à la maison` : ''].filter(Boolean).join(' · ') + ' : masqué' + (caches > 1 ? 's' : '') + '.') : null));
-  if (masquer && plan && S.prov.lines && buy.length && buy.every((l) => S.prov.checked[l.key]) && !ls.some((a) => !a.pris)) out.push(frameEmpty('Tout est dans le panier. Bravo ! « Masquer les achetés » à off pour revoir la liste.'));
+  if (masquer && (buy.length || ls.length) && buy.every((l) => S.prov.checked[l.key]) && !ls.some((a) => !a.pris)) out.push(frameEmpty('Tout est dans le panier. Bravo ! « Masquer les achetés » à off pour revoir la liste.'));
   if (masquer) buy = buy.filter((l) => !S.prov.checked[l.key]);
-  DEPTS.forEach((d) => {
-    const lsd = buy.filter((l) => l.dept === d); if (!lsd.length) return;
-    out.push(el('div', { class: 'dept' }, el('h3', {}, d, el('small', {}, String(lsd.length))), lsd.map((l) => el('div', { class: 'glrow' },
-      el('label', { class: `gl ${S.prov.checked[l.key] ? 'on' : ''}` }, el('input', { type: 'checkbox', 'data-gro': l.key, checked: !!S.prov.checked[l.key] }),
-        el('div', { class: 't' }, el('span', {}, l.name), el('small', {}, `${l.lines.join(' · ')} · ${l.recipes.join(', ')}`))),
-      frozen() && el('button', { class: 'btn havebtn', 'data-havebtn': l.key, 'aria-label': `J'ai déjà ${l.name}` }, 'J\'en ai'),
-      el('button', { class: 'btn havebtn', 'data-augm': l.key, 'aria-label': `Garder ${l.name} au garde-manger`, title: 'Toujours à la maison : ne revient plus sur la liste', 'data-new': '1.13.0-au-garde-manger' }, 'Au garde-manger')))));
+  // D-G-069 : un seul parcours, rayon par rayon dans l'ordre de ton épicerie : les ingrédients des recettes, puis tes
+  // articles à toi. Tenir le nom d'un rayon 2 secondes ouvre « Ordre des rayons » pour le glisser ailleurs.
+  const lib = ls.filter((a) => !(masquer && a.pris));
+  rayons().forEach((d) => {
+    const lsd = buy.filter((l) => l.dept === d), lbd = lib.filter((a) => rayonAJour(a.rayon, a.nom) === d);
+    if (!lsd.length && !lbd.length) return;
+    out.push(el('div', { class: 'dept', 'data-rayon': d }, el('h3', { class: 'rayon-tete' }, d, el('small', {}, String(lsd.length + lbd.length))), lsd.map(ligneRecette), lbd.map(ligneLibre)));
   });
   if (masquer) { mine = []; home = []; }                         // déjà au frigo ou à la maison : rien à prendre
   if (mine.length) out.push(el('div', { class: 'frame home-list mine' }, el('b', {}, `Coché comme déjà au frigo (${mine.length})`),

@@ -2,13 +2,13 @@
 // Deux sources : les essentiels courants (dist/kits/stock-base.json) et les ingrédients de garde-manger
 // (épices, épicerie sèche, conserves) des recettes du livre. Rien n'est préchargé dans l'app : seul ce qui
 // est coché est écrit, par l'import validé (D-G-016). Sans DOM : testé à part.
-import { norm } from './etat.js?v=1.28.2';
-import { niceName, deptOf, zoneOf, ingKey, neverBuy } from './cuisine.js?v=1.28.2';
-import { FORMAT, valider } from './import.js?v=1.28.2';
-import { VERSION_SCHEMA } from './schema.js?v=1.28.2';
-import { slug } from './donnees.js?v=1.28.2';
+import { norm } from './etat.js?v=1.29.0';
+import { niceName, deptOf, zoneOf, ingKey, neverBuy } from './cuisine.js?v=1.29.0';
+import { FORMAT, valider } from './import.js?v=1.29.0';
+import { VERSION_SCHEMA } from './schema.js?v=1.29.0';
+import { slug } from './donnees.js?v=1.29.0';
 
-const PLACARD = ['Épices', 'Épicerie sèche', 'Conserves'];
+const PLACARD = ['Épices', 'Base de cuisine', 'Pâtes et sauces', 'Barres et céréales', 'Conserves'];   // D-G-069 : l'ancienne Épicerie sèche
 const GENERIQUES = new Set(['pate', 'pates', 'sauce', 'huile', 'riz', 'epices', 'assaisonnement']);
 const MOTS_VIDES = new Set(['de', 'du', 'des', 'd', 'la', 'le', 'les', 'l', 'en', 'a', 'au', 'aux', 'et']);
 const mots = (s) => norm(s).replace(/[’']/g, ' ').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !MOTS_VIDES.has(w)).map((w) => w.replace(/[sx]$/, ''));

@@ -1,6 +1,6 @@
 // Planification de la semaine et règle des 3 semaines (R-07, R-08, R-09). Repris de Gordon Rams.ai.
-import { S, DAYS, GAP_DAYS, BASE_DAYS, iso, semaineEnCours, render, toast, errText } from './etat.js?v=1.28.2';
-import { majRecette } from './donnees.js?v=1.28.2';
+import { S, DAYS, GAP_DAYS, BASE_DAYS, iso, semaineEnCours, render, toast, errText } from './etat.js?v=1.29.0';
+import { majRecette } from './donnees.js?v=1.29.0';
 
 export function tooSoon(r) { if (!r.last) return false; const d = Math.abs((new Date(S.weekStart) - new Date(r.last + 'T12:00:00')) / 864e5); return d < GAP_DAYS; }
 export const isFixed = (id) => Object.values(S.fixed || {}).includes(id);
